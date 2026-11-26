@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#F4F7FB"/>
+  <meta name="description" content="Josh Talk AI — RuralPulse reviewer dashboard."/>
+  <title>Josh Talk AI · Review Desk</title>
+  <link rel="icon" href="josh_talks_logo_clean.png"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ============================================================
+     LOGIN
+     ============================================================ -->
+<div class="login-overlay is-open" id="loginOverlay">
+  <div class="login-card" id="loginCard" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-brand">
+      <img src="josh_talks_logo_clean.png" alt="Josh Talk"/>
+      <div>
+        <strong>Josh Talk AI</strong>
+        <span>RuralPulse · Review Desk</span>
+      </div>
+    </div>
+    <section id="signInView" class="access-flow">
+      <div class="access-heading">
+        <h1 class="login-title" id="loginTitle">Reviewer sign in</h1>
+        <p class="login-sub">Choose an existing profile to open Review Desk.</p>
+      </div>
+      <div class="field">
+        <label class="label" for="loginReviewer">Reviewer</label>
+        <select class="select" id="loginReviewer"></select>
+      </div>
+      <button class="btn btn--block" id="loginBtn" type="button">Sign in to Review Desk</button>
+      <div class="access-create"><span>First time reviewing?</span><button class="btn btn--ghost btn--sm" id="beginSetup" type="button">Create a reviewer profile</button></div>
+    </section>
+    <form id="setupForm" class="access-flow" hidden>
+      <div class="access-heading">
+        <p class="eyebrow" id="setupProgress">Step 1 of 2</p>
+        <h1 class="login-title" id="setupTitle" tabindex="-1">Create your profile</h1>
+        <p class="login-sub" id="setupIntro">Choose how you review and enter your demo contact details.</p>
+      </div>
+      <fieldset id="setupIdentity" class="access-fields">
+        <legend class="sr-only">Identity</legend>
+        <div class="field"><label class="label" for="setupRole">Reviewer type</label><select class="select" id="setupRole" name="role" required><option value="">Choose a reviewer type</option><option value="freelance">Freelancer</option><option value="employee">Josh Talk employee</option></select></div>
+        <div class="field"><label class="label" for="setupName">Full name</label><input class="input" id="setupName" name="name" autocomplete="name" maxlength="80" required></div>
+        <div class="field"><label class="label" for="setupEmail">Email</label><input class="input" id="setupEmail" name="email" type="email" autocomplete="email" maxlength="120" required></div>
+      </fieldset>
+      <fieldset id="setupPreferences" class="access-fields" hidden disabled>
+        <legend class="sr-only">Review preferences</legend>
+        <div class="field"><label class="label" for="setupCity">City</label><input class="input" id="setupCity" name="city" autocomplete="address-level2" maxlength="80" required></div>
+        <div class="field"><label class="label" for="setupBase">Review base station</label><select class="select" id="setupBase" name="base" required></select></div>
+        <div class="field"><label class="label" for="setupLanguages">Review languages</label><input class="input" id="setupLanguages" name="languages" placeholder="English, Hindi, Marathi" maxlength="100" required></div>
+        <div class="field"><label class="label" for="setupExpertise">Asset expertise</label><select class="select" id="setupExpertise" name="expertise"><option>General assets</option><option>Water and sanitation</option><option>Schools and health facilities</option><option>Roads and public infrastructure</option></select></div>
+      </fieldset>
+      <p class="access-error" id="setupError" role="alert" hidden></p>
+      <div class="access-actions"><button class="btn btn--ghost" id="setupBack" type="button">Back to sign in</button><button class="btn" id="setupNext" type="submit">Continue</button></div>
+    </form>
+    <p class="login-foot">Prototype access · Use demo details. New profiles are saved in this browser.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP SHELL
+     ============================================================ -->
+<div class="app-shell" id="appShell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <button class="sidebar__brand" id="sidebarToggle" type="button" aria-controls="sidebarNav" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+      <img class="sidebar__logo" src="josh_talks_logo_clean.png" alt=""/>
+      <span class="sidebar__brandtext"><strong>Josh Talk AI</strong><span>Review Desk</span></span>
+      <span class="sidebar__chevron" data-icon="chevronLeft" aria-hidden="true"></span>
+    </button>
+
+    <nav class="sidebar__nav" id="sidebarNav" aria-label="Main navigation">
+      <button class="nav-item is-active" data-page="dashboard" type="button">
+        <span data-icon="dashboard"></span><span class="nav-label">Dashboard</span><span class="nav-count" id="navPending">0</span>
+      </button>
+      <button class="nav-item" data-page="history" type="button">
+        <span data-icon="history"></span><span class="nav-label">History</span>
+      </button>
+      <button class="nav-item" data-page="checklist" type="button">
+        <span data-icon="checkSquare"></span><span class="nav-label">Checklist</span>
+      </button>
+      <button class="nav-item" data-page="settings" type="button">
+        <span data-icon="settings"></span><span class="nav-label">Settings</span>
+      </button>
+      <button class="nav-item" data-page="profile" type="button">
+        <span data-icon="person"></span><span class="nav-label">Profile</span>
+      </button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="me-card">
+        <span class="avatar" id="sideAvatar">?</span>
+        <div class="me-card__meta">
+          <strong id="sideName">—</strong>
+          <span id="sideRole">Reviewer</span>
+        </div>
+      </div>
+      <button class="btn btn--ghost btn--sm btn--block" id="signOutBtn" type="button" aria-label="Sign out" title="Sign out">
+        <span data-icon="logout"></span><span class="sign-out-label">Sign out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar__left">
+        <img class="topbar__logo" src="josh_talks_logo_clean.png" alt="Josh Talk"/>
+        <div class="topbar__heading">
+          <h1 class="topbar__title" id="pageTitle">Dashboard</h1>
+          <p class="topbar__sub" id="pageSub">Review queue</p>
+        </div>
+      </div>
+      <div class="topbar__right">
+        <span class="conn" id="connPill"><span class="dot" id="liveDot"></span><span id="liveText">Connecting…</span></span>
+        <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch to dark theme"><span data-icon="moon"></span></button>
+        <button class="avatar-btn" id="topAvatar" type="button" aria-label="Open profile">?</button>
+      </div>
+    </header>
+
+    <main class="content" id="pageContent">
+
+      <!-- ==================== DASHBOARD ==================== -->
+      <section class="page is-active" id="page-dashboard" aria-labelledby="dashTitle">
+        <div class="page-head">
+          <div class="page-head__title">
+            <h2 class="page-title" id="dashTitle">Review queue</h2>
+            <p class="page-sub" id="dashSub">Loading submissions…</p>
+          </div>
+          <button class="btn btn--ghost btn--sm" id="refreshBtn" type="button">
+            <span data-icon="refresh"></span><span>Refresh</span>
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters" id="filterChips" role="group" aria-label="Filter submissions"></div>
+          <div class="search-wrap">
+            <span data-icon="search"></span>
+            <input class="search-input" id="searchInput" type="search" placeholder="Search ID, asset, village…" aria-label="Search submissions"/>
+          </div>
+        </div>
+
+        <div class="queue-card">
+          <div class="qhead" aria-hidden="true">
+            <span></span>
+            <span>Submission</span>
+            <span>Location</span>
+            <span>Submitted</span>
+            <span>Timing</span>
+            <span>Status</span>
+            <span></span>
+          </div>
+          <div id="queueList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== HISTORY ==================== -->
+      <section class="page" id="page-history" aria-labelledby="histTitle">
+        <div class="page-head">
+          <div class="page-head__title">
+            <span class="eyebrow">Archive</span>
+            <h2 class="page-title" id="histTitle">Review history</h2>
+            <p class="page-sub">Everything you have decided. Filter by year, month or an exact date.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn--ghost" id="histExport" type="button">
+              <span data-icon="download"></span>Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="earnings-card" id="earningsCard"></div>
+
+        <div class="history-summary" id="historySummary" aria-live="polite"></div>
+
+        <div class="history-view-switch">
+          <div class="view-switch" role="group" aria-label="History view">
+            <button class="view-switch__btn is-on" type="button" data-hist-view="rows" aria-pressed="true">
+              <span data-icon="rows"></span>Row data
+            </button>
+            <button class="view-switch__btn" type="button" data-hist-view="viz" aria-pressed="false">
+              <span data-icon="chart"></span>Visualization
+            </button>
+          </div>
+        </div>
+
+        <div class="card history-toolbar">
+          <div class="ht-row">
+            <div class="ht-field">
+              <label class="label" for="histYear">Year</label>
+              <select class="select" id="histYear"></select>
+            </div>
+            <div class="ht-field">
+              <label class="label" for="histMonth">Month</label>
+              <select class="select" id="histMonth"></select>
+            </div>
+            <div class="ht-field">
+              <label class="label" for="histDate">Exact date</label>
+              <input class="input" type="date" id="histDate" />
+            </div>
+            <div class="ht-field">
+              <label class="label" for="histStatus">Decision</label>
+              <select class="select" id="histStatus">
+                <option value="">All decisions</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="flagged">Flagged</option>
+              </select>
+            </div>
+            <div class="ht-field ht-search">
+              <label class="label" for="histSearch">Search</label>
+              <div class="search-wrap">
+                <span data-icon="search"></span>
+                <input class="search-input" id="histSearch" type="search" placeholder="Asset, ID, village or contributor" />
+              </div>
+            </div>
+            <button class="btn btn--quiet ht-clear" id="histClear" type="button">Clear filters</button>
+          </div>
+          <div class="chips hist-ranges" id="histRanges" role="group" aria-label="Quick date ranges"></div>
+        </div>
+
+        <div id="historyRowsView">
+          <div class="card history-card">
+            <div class="hhead" aria-hidden="true">
+              <span>Submission</span>
+              <span>Category</span>
+              <span>Decided</span>
+              <span>Decision</span>
+              <span></span>
+            </div>
+            <div id="historyList"></div>
+            <div class="hfoot">
+              <span class="meta" id="historyCount">Loading history…</span>
+              <div class="hfoot__right">
+                <label class="meta" for="histPageSize">Rows</label>
+                <select class="select select--sm" id="histPageSize">
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <div class="pager" id="historyPager"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-viz" id="historyVizView" hidden>
+          <div class="viz-grid">
+            <div class="card viz-card viz-card--wide">
+              <div class="viz-head">
+                <div>
+                  <strong id="vizTimelineTitle">Decisions over time</strong>
+                  <span class="meta" id="vizTimelineSub">Your review activity in the selected range.</span>
+                </div>
+                <div class="viz-legend">
+                  <span><i class="viz-dot viz-dot--approved"></i>Approved</span>
+                  <span><i class="viz-dot viz-dot--rejected"></i>Rejected</span>
+                  <span><i class="viz-dot viz-dot--flagged"></i>Flagged</span>
+                </div>
+              </div>
+              <canvas class="viz-canvas" id="vizTimeline" aria-label="Decisions over time" role="img"></canvas>
+            </div>
+
+            <section class="card viz-card viz-card--wide" aria-labelledby="monthlyChartTitle">
+              <div class="viz-head">
+                <div>
+                  <h3 class="section-title" id="monthlyChartTitle">Monthly earnings</h3>
+                  <p class="meta">Earnings from approved reviews over the last six calendar months.</p>
+                </div>
+              </div>
+              <div id="monthlyChart"></div>
+            </section>
+
+            <div class="card viz-card">
+              <div class="viz-head">
+                <div>
+                  <strong>Decision mix</strong>
+                  <span class="meta">How your decisions split up.</span>
+                </div>
+              </div>
+              <canvas class="viz-donut" id="vizDonut" aria-label="Decision mix" role="img"></canvas>
+              <div class="viz-legend viz-legend--center" id="vizDonutLegend"></div>
+            </div>
+
+            <div class="card viz-card">
+              <div class="viz-head">
+                <div>
+                  <strong>Top categories</strong>
+                  <span class="meta">Where most of your reviews land.</span>
+                </div>
+              </div>
+              <div class="viz-bars" id="vizCategories"></div>
+            </div>
+
+            <div class="card viz-card viz-card--wide">
+              <div class="viz-head">
+                <div>
+                  <strong>Activity by weekday</strong>
+                  <span class="meta">When you tend to review the most.</span>
+                </div>
+              </div>
+              <canvas class="viz-canvas viz-canvas--sm" id="vizWeekday" aria-label="Reviews by weekday" role="img"></canvas>
+            </div>
+
+            <div class="card viz-card viz-card--wide">
+              <div class="viz-head">
+                <div>
+                  <strong>At a glance</strong>
+                  <span class="meta">Computed only from your history in this range.</span>
+                </div>
+              </div>
+              <div class="viz-insights" id="vizInsights"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-checklist" aria-labelledby="chkTitle">
+        <div class="page-head">
+          <div class="page-head__title">
+            <span class="eyebrow">Quality standards</span>
+            <h2 class="page-title" id="chkTitle">Help checklist</h2>
+            <p class="page-sub">A reference for what to accept and what to reject. Nothing here needs ticking.</p>
+          </div>
+        </div>
+
+        <div class="checklist-grid" id="checklistGrid"></div>
+
+        <div class="notice notice--info">
+          <span data-icon="info"></span>
+          <span><span class="notice__title">Reference only</span>You are not required to tick every box. Open this help checklist from any submission whenever you want a second opinion on a photo.</span>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS ==================== -->
+      <section class="page" id="page-settings" aria-labelledby="setTitle">
+        <div class="page-head">
+          <div class="page-head__title">
+            <span class="eyebrow">Preferences</span>
+            <h2 class="page-title" id="setTitle">Settings</h2>
+            <p class="page-sub">Tune the desk to the way you work.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><strong>Connection</strong><span>Server and live sync</span></div>
+            <div class="stack">
+              <div class="field">
+                <label class="label" for="apiBase">API base URL</label>
+                <input class="input" id="apiBase" type="text" placeholder="http://localhost:8787" spellcheck="false"/>
+                <p class="hint"><span data-icon="info"></span><span>Change only if the reviewer server runs on another host or port.</span></p>
+              </div>
+              <div class="switch">
+                <div class="switch__text">
+                  <strong>Real-time updates</strong>
+                  <span>Refresh the queue instantly when reviewers act</span>
+                </div>
+                <label class="switch__track" aria-label="Real-time updates"><input type="checkbox" id="realtimeToggle" checked/><span></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><strong>Appearance</strong><span>Theme and density</span></div>
+            <div class="stack">
+              <div class="switch">
+                <div class="switch__text">
+                  <strong>Dark theme</strong>
+                  <span>Easier on the eyes during long shifts</span>
+                </div>
+                <label class="switch__track" aria-label="Dark theme"><input type="checkbox" id="themeToggle"/><span></span></label>
+              </div>
+              <div class="switch">
+                <div class="switch__text">
+                  <strong>Compact queue rows</strong>
+                  <span>Fit more submissions on screen</span>
+                </div>
+                <label class="switch__track" aria-label="Compact rows"><input type="checkbox" id="compactToggle"/><span></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><strong>Defaults</strong><span>Opening view</span></div>
+            <div class="stack">
+              <div class="field">
+                <label class="label" for="defaultFilter">Default queue filter</label>
+                <select class="select" id="defaultFilter">
+                  <option value="mine">My queue</option>
+                  <option value="pending">Pending</option>
+                  <option value="flagged">Flagged</option>
+                  <option value="all">All</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="label" for="overdueDays">Overdue highlight threshold</label>
+                <select class="select" id="overdueDays">
+                  <option value="2">More than 2 days</option>
+                  <option value="3" selected>More than 3 days</option>
+                  <option value="5">More than 5 days</option>
+                  <option value="7">More than 7 days</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card--center">
+            <div class="card-head"><strong>Actions</strong><span>Maintenance</span></div>
+            <div class="stack">
+              <button class="btn btn--ghost btn--block" id="refreshAllBtn" type="button"><span data-icon="sync"></span><span>Sync now</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn" id="saveSettings" type="button"><span data-icon="check"></span><span>Save changes</span></button>
+        </div>
+      </section>
+
+      <!-- ==================== PROFILE ==================== -->
+      <section class="page" id="page-profile" aria-labelledby="profTitle">
+        <div class="page-head">
+          <div class="page-head__title">
+            <span class="eyebrow">Account</span>
+            <h2 class="page-title" id="profTitle">Profile</h2>
+            <p class="page-sub">Your reviewer identity, earnings and payout details.</p>
+          </div>
+          <button class="btn btn--ghost" id="profileSignOut" type="button"><span data-icon="logout"></span>Sign out</button>
+        </div>
+
+        <div class="profile-hero">
+          <span class="avatar" id="profAvatar">?</span>
+          <div class="profile-hero__meta">
+            <strong id="profName">—</strong>
+            <span id="profRole">Reviewer</span>
+            <div class="profile-hero__badges">
+              <span class="badge badge--brand" id="profStatus">Active reviewer</span>
+              <span class="badge badge--muted" id="profSince">Member since —</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-layout">
+          <div class="profile-main">
+            <div class="card">
+              <div class="card-head"><strong>Contact information</strong><span>How we reach you</span></div>
+              <div class="dsec">
+                <div class="kv"><span class="kv__k">Full name</span><span class="kv__v" id="profFullName">—</span></div>
+                <div class="kv"><span class="kv__k">Email</span><span class="kv__v" id="profEmail">—</span></div>
+                <div class="kv"><span class="kv__k">Phone</span><span class="kv__v" id="profPhone">—</span></div>
+                <div class="kv"><span class="kv__k">City</span><span class="kv__v" id="profCity">—</span></div>
+                <div class="kv"><span class="kv__k">Base station</span><span class="kv__v" id="profBase">—</span></div>
+                <div class="kv"><span class="kv__k">Languages</span><span class="kv__v" id="profLanguages">—</span></div>
+                <div class="kv"><span class="kv__k">Expertise</span><span class="kv__v" id="profExpertise">—</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><strong>Review performance</strong><span>Across all submissions you've handled</span></div>
+              <div class="stat-inline">
+                <div><strong id="perfApproved">0</strong><span>Approved</span></div>
+                <div><strong id="perfRejected">0</strong><span>Rejected</span></div>
+                <div><strong id="perfFlagged">0</strong><span>Flagged</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card pay-card">
+            <div class="card-head"><strong>Payments</strong><span>Where your rewards are sent</span></div>
+            <div class="pay-hero">
+              <div class="pay-hero__amount">
+                <span>Total earned</span>
+                <strong id="profEarned">₹0</strong>
+              </div>
+              <div class="pay-hero__side">
+                <span>This month</span>
+                <strong id="profMonthEarned">₹0</strong>
+              </div>
+            </div>
+            <div class="dsec">
+              <div class="kv"><span class="kv__k">Withdrawn amount</span><span class="kv__v num" id="profWithdrawn">₹0</span></div>
+              <div class="kv"><span class="kv__k">Balance</span><span class="kv__v num" id="profBalance">₹0</span></div>
+              <div class="kv"><span class="kv__k">UPI ID</span><span class="kv__v mono" id="profUpi">—</span></div>
+              <div class="kv"><span class="kv__k">Bank account</span><span class="kv__v mono" id="profBank">—</span></div>
+              <div class="kv"><span class="kv__k">PAN</span><span class="kv__v mono" id="profPan">—</span></div>
+              <div class="kv"><span class="kv__k">Payout status</span><span class="kv__v" id="profPayout">—</span></div>
+            </div>
+            <div class="pay-actions">
+              <button class="btn btn--block" id="profTransfer" type="button">Transfer to bank</button>
+              <span class="meta" id="profilePayoutHint">Balance reaches your registered bank account within 24 hours.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Mobile bottom nav -->
+<nav class="bottomnav" aria-label="Mobile navigation">
+  <div class="bottomnav__row">
+    <button class="navbtn" data-page="dashboard" aria-current="page" type="button"><span data-icon="dashboard"></span><span>Dashboard</span></button>
+    <button class="navbtn" data-page="history" type="button"><span data-icon="history"></span><span>History</span></button>
+    <button class="navbtn" data-page="checklist" type="button"><span data-icon="checkSquare"></span><span>Checklist</span></button>
+    <button class="navbtn" data-page="settings" type="button"><span data-icon="settings"></span><span>Settings</span></button>
+    <button class="navbtn" data-page="profile" type="button"><span data-icon="person"></span><span>Profile</span></button>
+  </div>
+</nav>
+
+<!-- Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer__head">
+    <div class="drawer__title">
+      <strong id="drawerTitle">Submission</strong>
+      <span id="drawerSub">—</span>
+    </div>
+    <button class="iconbtn" id="drawerClose" type="button" aria-label="Close"><span data-icon="close"></span></button>
+  </div>
+  <div class="drawer__body" id="drawerBody"></div>
+  <div class="drawer__foot" id="drawerFoot"></div>
+</aside>
+
+<!-- Modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal__panel">
+    <div class="modal__grab"></div>
+    <div class="modal__head">
+      <span class="modal__title" id="modalTitle">Action</span>
+      <button class="iconbtn" id="modalClose" type="button" aria-label="Close preview"><span data-icon="close"></span></button>
+    </div>
+    <div class="modal__body" id="modalBody"></div>
+    <div class="modal__foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span data-icon="checkCircle"></span><span id="toastMsg"></span>
+</div>
+
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
